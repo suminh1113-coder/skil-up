@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>수고하셨습니다.</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <h1><span class="brand-icon" aria-hidden="true"></span>수고하셨습니다.</h1>
+      <nav class="navigation" aria-label="주 메뉴">
+        <a href="#tasks" aria-current="page">할 일</a>
+        <a href="#my-room">내 방</a>
+        <a href="#achievements">칭호 확인</a>
+      </nav>
+    </div>
+  </header>
+  <main class="planner">
+    <section class="panel" data-view="tasks" aria-labelledby="task-heading">
+      <h2 id="task-heading" tabindex="-1">할 일 목록</h2>
+      <form id="task-form">
+        <label for="task-title">할 일 제목</label>
+        <div class="form-row">
+          <input id="task-title" name="title" type="text" placeholder="예: 수학 문제집 3쪽">
+          <button class="primary-button" id="save-task" type="submit">추가</button>
+          <button id="cancel-task-edit" type="button" hidden>취소</button>
+        </div>
+        <div id="task-edit-options" class="task-edit-options" hidden>
+          <label for="task-priority">우선순위
+            <select id="task-priority">
+              <option value="high">높음</option>
+              <option value="normal" selected>보통</option>
+              <option value="low">낮음</option>
+            </select>
+          </label>
+          <label class="repeat-option">
+            <input id="task-repeat" type="checkbox">
+            반복할 일
+          </label>
+          <label id="repeat-until-field" class="repeat-until-field" hidden>
+            반복 종료일
+            <input id="task-repeat-until" type="date" disabled>
+          </label>
+        </div>
+      </form>
+      <p id="empty-message" class="empty-message">아직 등록한 할 일이 없어요.</p>
+      <ul id="task-list" class="task-list"></ul>
+      <p id="task-reward" class="task-reward" role="status"></p>
+      <section class="schedule" aria-labelledby="schedule-heading">
+        <h3 id="schedule-heading">주간 시간표</h3>
+        <div class="week-toolbar">
+          <button id="previous-week" type="button">이전 주</button>
+          <button id="current-week" type="button">이번 주</button>
+          <button id="next-week" type="button">다음 주</button>
+        </div>
+        <div class="week-scroll" tabindex="0" role="region" aria-label="요일별 일정">
+          <table class="week-table">
+            <caption id="week-range"></caption>
+            <thead><tr id="week-days"></tr></thead>
+            <tbody id="week-times"></tbody>
+          </table>
+        </div>
+        <label for="schedule-date">날짜 선택</label>
+        <input id="schedule-date" type="date" required>
+        <h4 id="schedule-day"></h4>
+        <form id="schedule-form" class="schedule-form">
+          <label for="schedule-task">할 일
+            <select id="schedule-task" required></select>
+          </label>
+          <label for="schedule-time">시간
+            <input id="schedule-time" type="time" required>
+          </label>
+          <button id="schedule-save" class="primary-button" type="submit">일정 저장</button>
+        </form>
+        <p id="schedule-status" role="status"></p>
+        <p id="schedule-empty">이 날짜에 등록한 일정이 없어요.</p>
+        <ul id="schedule-list" class="schedule-list"></ul>
+      </section>
+    </section>
+    <section class="panel" data-view="my-room" aria-labelledby="room-heading" hidden>
+      <h2 id="room-heading" tabindex="-1">내 방</h2>
+      <div class="room-controls">
+        <label for="room-wallpaper">벽지
+          <select id="room-wallpaper">
+            <option value="cream">크림 줄무늬</option>
+            <option value="mint">민트 격자</option>
+            <option value="lavender">보라 도트</option>
+          </select>
+        </label>
+        <label for="room-floor">바닥
+          <select id="room-floor">
+            <option value="wood">나무 격자</option>
+            <option value="planks">밝은 마루</option>
+            <option value="green">초록 타일</option>
+          </select>
+        </label>
+        <button id="room-arrange" type="button" aria-pressed="false" aria-controls="room">배치 모드</button>
+        <button id="open-draw" class="primary-button" type="button" aria-haspopup="dialog" aria-controls="draw-dialog">뽑기 열기</button>
+      </div>
+      <p id="room-help" class="room-help" hidden>보관함에서 물건을 골라 방의 원하는 위치를 누르세요. 놓은 물건은 끌어서 옮기거나 방향키로 움직일 수 있어요.</p>
+      <div class="room-layout">
+        <div>
+          <div id="room" class="room" role="group" aria-label="물건을 배치하는 방" aria-describedby="room-help"></div>
+          <div id="room-actions" class="room-actions" hidden>
+            <p id="room-status" role="status"></p>
+            <label for="room-item-scale" class="room-size">
+              물건 크기 <output id="room-scale-value" for="room-item-scale">100%</output>
+              <input id="room-item-scale" type="range" min="50" max="250" step="5" value="100" disabled>
+            </label>
+            <button id="place-room-center" type="button" hidden>방 가운데 놓기</button>
+            <button id="store-item" type="button" disabled>보관함으로 돌려놓기</button>
+          </div>
+        </div>
+        <div class="room-inventory">
+          <h3>보관함</h3>
+          <p id="inventory-empty" class="empty-message">아직 뽑은 물건이 없어요.</p>
+          <ul id="inventory" class="inventory"></ul>
+        </div>
+      </div>
+      <dialog id="draw-dialog" class="draw-dialog" aria-labelledby="draw-heading">
+        <div class="draw-dialog-header">
+          <h2 id="draw-heading">뽑기</h2>
+          <form method="dialog">
+            <button type="submit" autofocus>닫기</button>
+          </form>
+        </div>
+        <div class="draw-display" aria-hidden="true"><span class="pixel-coin"></span></div>
+        <div class="draw-row">
+          <p>보유 코인 <strong id="coin-count">0개</strong></p>
+          <button class="primary-button" id="draw-button" type="button" disabled>물건 뽑기 (1코인)</button>
+        </div>
+        <p id="draw-result" class="draw-result" role="status">할 일을 완료하면 코인을 받을 수 있어요.</p>
+      </dialog>
+    </section>
+    <section class="panel" data-view="achievements" aria-labelledby="achievement-heading" hidden>
+      <h2 id="achievement-heading" tabindex="-1">칭호 확인</h2>
+      <p>완료한 할 일 <strong id="completed-count">0개</strong></p>
+      <p id="current-title" class="achievement-detail">아직 획득한 칭호가 없어요.</p>
+      <p id="achievement-progress" class="achievement-detail"></p>
+      <ul id="achievement-list" class="achievement-list"></ul>
+    </section>
+    <p id="storage-message" role="status" hidden>이 브라우저에 변경 내용을 저장할 수 없어요.</p>
+  </main>
+</body>
+</html>
