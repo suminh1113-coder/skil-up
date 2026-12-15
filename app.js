@@ -1,5 +1,8 @@
 ﻿const taskForm = document.querySelector('#task-form');
 const titleInput = document.querySelector('#task-title');
+const taskScheduleFields = document.querySelector('#task-schedule-fields');
+const taskDateLabel = document.querySelector('#task-date-label');
+const taskTimeInput = document.querySelector('#task-time');
 const repeatInput = document.querySelector('#task-repeat');
 const repeatUntilField = document.querySelector('#repeat-until-field');
 const repeatUntilInput = document.querySelector('#task-repeat-until');
@@ -12,6 +15,8 @@ const emptyMessage = document.querySelector('#empty-message');
 const coinCount = document.querySelector('#coin-count');
 const drawButton = document.querySelector('#draw-button');
 const drawResult = document.querySelector('#draw-result');
+const drawPreviews = document.querySelector('#draw-previews');
+const drawWardrobePreviews = document.querySelector('#draw-wardrobe-previews');
 const drawDialog = document.querySelector('#draw-dialog');
 const inventory = document.querySelector('#inventory');
 const inventoryEmpty = document.querySelector('#inventory-empty');
@@ -27,20 +32,23 @@ const roomScaleValue = document.querySelector('#room-scale-value');
 const placeRoomCenter = document.querySelector('#place-room-center');
 const roomStatus = document.querySelector('#room-status');
 const storeItem = document.querySelector('#store-item');
+const roomCharacter = document.querySelector('#room-character');
+const characterWalk = document.querySelector('#character-walk');
+const wardrobeSelects = [...document.querySelectorAll('[data-wardrobe-slot]')];
+const characterLevel = document.querySelector('#character-level');
+const characterGrowth = document.querySelector('#character-growth');
+const characterProgress = document.querySelector('#character-progress');
+const characterShards = document.querySelector('#character-shards');
+const growCharacter = document.querySelector('#grow-character');
+const characterStatus = document.querySelector('#character-status');
 const completedCount = document.querySelector('#completed-count');
 const currentTitle = document.querySelector('#current-title');
 const taskReward = document.querySelector('#task-reward');
 const achievementProgress = document.querySelector('#achievement-progress');
 const achievementList = document.querySelector('#achievement-list');
-const scheduleDate = document.querySelector('#schedule-date');
 const scheduleDay = document.querySelector('#schedule-day');
-const scheduleForm = document.querySelector('#schedule-form');
-const scheduleTask = document.querySelector('#schedule-task');
-const scheduleTime = document.querySelector('#schedule-time');
-const scheduleSave = document.querySelector('#schedule-save');
 const scheduleList = document.querySelector('#schedule-list');
 const scheduleEmpty = document.querySelector('#schedule-empty');
-const scheduleStatus = document.querySelector('#schedule-status');
 const weekRange = document.querySelector('#week-range');
 const weekDays = document.querySelector('#week-days');
 const weekTimes = document.querySelector('#week-times');
@@ -76,13 +84,43 @@ const itemSprites = {
 };
 const spriteColors = { k: '#302a43', g: '#53a98d', o: '#ce7753', y: '#f3c45f', w: '#fff4d5', p: '#c878a1', v: '#8b4f85' };
 const prizes = Object.keys(itemSprites);
-const spriteShadows = new Map(prizes.map((name) => {
+function pixelShadows(rows) {
   // 도안의 한 칸을 4px 정사각형으로 그린다.
-  const pixels = itemSprites[name].flatMap((row, y) =>
+  const pixels = rows.flatMap((row, y) =>
     Array.from(row).flatMap((color, x) => spriteColors[color] ? [`${x * 4}px ${y * 4}px ${spriteColors[color]}`] : [])
   );
-  return [name, pixels.join(', ')];
-}));
+  return pixels.join(', ');
+}
+
+const spriteShadows = new Map(prizes.map((name) => [name, pixelShadows(itemSprites[name])]));
+const characterBase = [
+  '............', '............', '....kkkk....', '...koooook..',
+  '..kooooook..', '..kowwwwok..', '..kwwwwwwk..', '..kwwwwwwk..',
+  '...kkkkkk...', '............', '............', '............',
+  '...kk..kk...', '..kkk..kkk..'
+];
+const defaultOutfit = { hat: 'no-hat', face: 'smile', clothes: 'work-shirt' };
+const wardrobeItems = [
+  { id: 'no-hat', slot: 'hat', name: '모자 없음', y: 0, rows: [] },
+  { id: 'smile', slot: 'face', name: '기본 미소', y: 6, rows: ['..kwkwwkwk..', '..kwwowwwk..'] },
+  { id: 'work-shirt', slot: 'clothes', name: '기본 작업복', y: 9, rows: ['..kggyyggk..', '..kwggggwk..', '...kggggk...'] },
+  { id: 'trail-vest', slot: 'clothes', name: '탐험 조끼', y: 9, rows: ['..koyyyook..', '..kwoyyowk..', '...kooyok...'] },
+  { id: 'star-armor', slot: 'clothes', name: '별빛 갑옷', y: 9, rows: ['..kvpyypvk..', '..kpyyypwk..', '...kvyyvk...'] },
+  { id: 'leaf-cap', slot: 'hat', name: '새싹 모자', draw: true, y: 0, rows: ['......kgk...', '.....kggk...', '....kggk....', '...kkkkkk...'] },
+  { id: 'sun-hat', slot: 'hat', name: '햇살 모자', draw: true, y: 0, rows: ['....kkkk....', '...kyyyyk...', '..kyowoyyk..', '.kkkkkkkkkk.'] },
+  { id: 'wink', slot: 'face', name: '윙크', draw: true, y: 6, rows: ['..kwkwwwwk..', '..kwwkkwwk..'] },
+  { id: 'surprise', slot: 'face', name: '깜짝 표정', draw: true, y: 6, rows: ['..kwkwwkwk..', '..kwwkkwwk..'] },
+  { id: 'violet-knit', slot: 'clothes', name: '보라 니트', draw: true, y: 9, rows: ['..kvppppvk..', '..kwvpvpwk..', '...kvvvvk...'] },
+  { id: 'mint-cape', slot: 'clothes', name: '민트 망토', draw: true, y: 9, rows: ['..kggyyggk..', '.kggwggwggk.', '.kggggggggk.'] }
+];
+const wardrobeById = new Map(wardrobeItems.map((item) => [item.id, item]));
+const drawWardrobe = wardrobeItems.filter((item) => item.draw);
+const wardrobeCategories = { hat: '모자', face: '표정', clothes: '옷' };
+const characterStages = [
+  { experience: 0, name: '새싹' },
+  { experience: 3, name: '탐험가', reward: 'trail-vest' },
+  { experience: 8, name: '별빛 기사', reward: 'star-armor' }
+];
 const achievements = [
   { count: 1, title: '첫걸음' },
   { count: 5, title: '작은 습관' },
@@ -97,14 +135,19 @@ const state = {
   room: [],
   roomWallpaper: roomWallpaper.value,
   roomFloor: roomFloor.value,
-  completedCount: 0
+  completedCount: 0,
+  characterExperience: 0,
+  growthShards: 0,
+  characterWalking: true,
+  outfit: { ...defaultOutfit },
+  drawnWardrobe: []
 };
 let selectedItem = null;
 let arrangingRoom = false;
 let editingTask = null;
-let selectedScheduleTask = null;
+let taskDate = null;
 const roomItemButtons = new Map();
-const inventoryButtons = [];
+const inventoryGroups = new Map();
 
 try {
   // 이전 데이터에 방 배치가 없으면 빈 방으로 시작한다.
@@ -115,6 +158,13 @@ try {
     state.items = saved.items;
     // 이전 데이터는 남은 코인과 뽑은 물건을 합쳐 완료 횟수를 복원한다.
     state.completedCount = saved.completedCount ?? (state.coins + state.items.length);
+    state.characterExperience = saved.characterExperience ?? 0;
+    state.growthShards = saved.growthShards ?? 0;
+    state.characterWalking = saved.characterWalking !== false;
+    Object.assign(state.outfit, saved.outfit);
+    if (Array.isArray(saved.drawnWardrobe)) {
+      state.drawnWardrobe = [...new Set(saved.drawnWardrobe)];
+    }
     if (Array.isArray(saved.room)) {
       // 이전 칸 배치는 해당 칸의 중앙에 맞춰 자유 배치 좌표로 옮긴다.
       state.room = saved.room.flatMap((placement, index) => {
@@ -141,7 +191,7 @@ try {
 
 function saveState() {
   try {
-    // 할 일, 보상, 방 배치와 꾸미기 설정을 한 번에 저장한다.
+    // 할 일, 보상, 방 배치와 캐릭터 성장을 한 번에 저장한다.
     localStorage.setItem(storageKey, JSON.stringify(state));
     storageMessage.hidden = true;
   } catch {
@@ -151,7 +201,7 @@ function saveState() {
 
 function refreshStatus() {
   emptyMessage.hidden = state.tasks.length > 0;
-  inventoryEmpty.hidden = state.items.length > 0;
+  inventoryEmpty.hidden = inventoryGroups.size > 0;
   coinCount.textContent = `${state.coins}개`;
   drawButton.disabled = state.coins < 1;
 }
@@ -204,15 +254,32 @@ showView();
 
 function resetTaskForm() {
   editingTask = null;
+  taskDate = null;
   taskForm.reset();
   updateRepeatField();
   taskEditOptions.hidden = true;
+  taskScheduleFields.hidden = true;
+  taskScheduleFields.disabled = true;
   saveTaskButton.textContent = '추가';
   cancelTaskEdit.hidden = true;
   titleInput.focus();
 }
 
 cancelTaskEdit.addEventListener('click', resetTaskForm);
+
+function setTaskDate(date) {
+  taskDate = date;
+  taskDateLabel.textContent = date;
+}
+
+function showTaskSchedule(task) {
+  setTaskDate(task?.date ?? activeScheduleDate);
+  taskTimeInput.value = task?.time ?? '';
+  taskScheduleFields.hidden = false;
+  taskScheduleFields.disabled = false;
+  saveTaskButton.textContent = '저장';
+  cancelTaskEdit.hidden = false;
+}
 
 function updateRepeatField() {
   repeatUntilField.hidden = !repeatInput.checked;
@@ -240,7 +307,7 @@ function offsetDate(value, days) {
 }
 
 const todayDate = dateKey(new Date());
-scheduleDate.value = todayDate;
+let activeScheduleDate = todayDate;
 
 const oldSchedules = state.tasks.filter((task) => Number.isInteger(task.hour));
 if (oldSchedules.length) {
@@ -254,15 +321,13 @@ if (oldSchedules.length) {
 }
 
 function showScheduleDate(date) {
-  scheduleDate.value = date;
-  scheduleStatus.textContent = '';
+  activeScheduleDate = date;
   refreshScheduleList();
 }
 
 function refreshWeek() {
-  const activeDate = scheduleDate.value || todayDate;
-  const weekday = new Date(`${activeDate}T12:00:00`).getDay();
-  const monday = offsetDate(activeDate, -((weekday + 6) % 7));
+  const weekday = new Date(`${activeScheduleDate}T12:00:00`).getDay();
+  const monday = offsetDate(activeScheduleDate, -((weekday + 6) % 7));
   const days = Array.from({ length: 7 }, (_, index) => offsetDate(monday, index));
   const names = ['월', '화', '수', '목', '금', '토', '일'];
   const tasks = state.tasks.filter((task) => task.time && days.includes(task.date));
@@ -281,11 +346,12 @@ function refreshWeek() {
     button.type = 'button';
     button.textContent = `${names[index]} ${date.slice(5).replace('-', '/')}`;
     button.setAttribute('aria-label', `${date} ${names[index]}요일`);
-    button.setAttribute('aria-pressed', String(date === scheduleDate.value));
+    button.setAttribute('aria-pressed', String(date === activeScheduleDate));
     if (date === todayDate) button.setAttribute('aria-current', 'date');
     button.addEventListener('click', () => {
+      if (!taskScheduleFields.hidden) setTaskDate(date);
       showScheduleDate(date);
-      scheduleDate.focus();
+      weekDays.children[index + 1].firstElementChild.focus();
     });
     heading.append(button);
     weekDays.append(heading);
@@ -314,7 +380,7 @@ function refreshWeek() {
         const button = document.createElement('button');
         button.type = 'button';
         button.textContent = task.title;
-        button.addEventListener('click', () => selectScheduleTask(task));
+        button.addEventListener('click', () => editTask(task, taskTimeInput));
         cell.append(button);
       });
       row.append(cell);
@@ -324,23 +390,22 @@ function refreshWeek() {
 }
 
 document.querySelector('#previous-week').addEventListener('click', () => {
-  showScheduleDate(offsetDate(scheduleDate.value || todayDate, -7));
+  showScheduleDate(offsetDate(activeScheduleDate, -7));
 });
 document.querySelector('#current-week').addEventListener('click', () => showScheduleDate(todayDate));
 document.querySelector('#next-week').addEventListener('click', () => {
-  showScheduleDate(offsetDate(scheduleDate.value || todayDate, 7));
+  showScheduleDate(offsetDate(activeScheduleDate, 7));
 });
 
 function refreshScheduleList() {
   refreshWeek();
-  const date = scheduleDate.value;
-  scheduleDay.textContent = date ? `${date} 일정` : '날짜를 선택하세요';
-  scheduleSave.disabled = !date || !selectedScheduleTask;
+  const date = activeScheduleDate;
+  scheduleDay.textContent = `${date} 일정`;
   const dailyTasks = state.tasks
     .filter((task) => task.date === date && task.time)
     .sort((first, second) => first.time.localeCompare(second.time));
 
-  scheduleEmpty.hidden = !date || dailyTasks.length > 0;
+  scheduleEmpty.hidden = dailyTasks.length > 0;
   scheduleList.replaceChildren();
   dailyTasks.forEach((task) => {
     const row = document.createElement('li');
@@ -353,73 +418,11 @@ function refreshScheduleList() {
     const change = document.createElement('button');
     change.type = 'button';
     change.textContent = '변경';
-    change.addEventListener('click', () => selectScheduleTask(task));
-    const remove = document.createElement('button');
-    remove.type = 'button';
-    remove.textContent = '일정 해제';
-    remove.addEventListener('click', () => {
-      delete task.date;
-      delete task.time;
-      if (selectedScheduleTask === task) {
-        selectedScheduleTask = null;
-        scheduleTime.value = '';
-      }
-      saveState();
-      refreshSchedule();
-      scheduleStatus.textContent = `‘${task.title}’을 일정에서 뺐어요.`;
-      scheduleTask.focus();
-    });
-    row.append(time, entry, change, remove);
+    change.addEventListener('click', () => editTask(task, taskTimeInput));
+    row.append(time, entry, change);
     scheduleList.append(row);
   });
 }
-
-function refreshSchedule() {
-  const placeholder = document.createElement('option');
-  placeholder.value = '';
-  placeholder.textContent = '할 일을 선택하세요';
-  scheduleTask.replaceChildren(placeholder);
-  state.tasks.forEach((task, index) => {
-    const option = document.createElement('option');
-    option.value = String(index);
-    option.textContent = task.title;
-    scheduleTask.append(option);
-  });
-  scheduleTask.value = selectedScheduleTask ? String(state.tasks.indexOf(selectedScheduleTask)) : '';
-  scheduleTask.disabled = state.tasks.length === 0;
-  refreshScheduleList();
-}
-
-function selectScheduleTask(task) {
-  selectedScheduleTask = task;
-  scheduleDate.value = task.date ?? (scheduleDate.value || todayDate);
-  scheduleTime.value = task.time ?? '';
-  scheduleStatus.textContent = '';
-  refreshSchedule();
-  scheduleTime.focus();
-}
-
-scheduleDate.addEventListener('change', () => {
-  scheduleStatus.textContent = '';
-  refreshScheduleList();
-});
-
-scheduleTask.addEventListener('change', () => {
-  selectedScheduleTask = state.tasks[scheduleTask.value] ?? null;
-  scheduleTime.value = selectedScheduleTask?.time ?? '';
-  scheduleStatus.textContent = '';
-  scheduleSave.disabled = !scheduleDate.value || !selectedScheduleTask;
-});
-
-scheduleForm.addEventListener('submit', (event) => {
-  event.preventDefault();
-  if (!selectedScheduleTask || !scheduleDate.value || !scheduleTime.value) return;
-  selectedScheduleTask.date = scheduleDate.value;
-  selectedScheduleTask.time = scheduleTime.value;
-  saveState();
-  refreshScheduleList();
-  scheduleStatus.textContent = `‘${selectedScheduleTask.title}’을 ${scheduleDate.value} ${scheduleTime.value}에 저장했어요.`;
-});
 
 function priorityFor(task) {
   return taskPriorities.get(task.priority) ?? taskPriorities.get('normal');
@@ -427,7 +430,20 @@ function priorityFor(task) {
 
 function sortTaskRows() {
   const sortedTasks = [...state.tasks].sort((first, second) => priorityFor(first).rank - priorityFor(second).rank);
-  sortedTasks.forEach((task) => taskList.append(taskRows.get(task)));
+  sortedTasks.forEach((task) => taskList.append(taskRows.get(task).row));
+}
+
+function editTask(task, focusField = titleInput) {
+  editingTask = task;
+  titleInput.value = task.title;
+  repeatInput.checked = Boolean(task.repeating);
+  repeatUntilInput.value = task.repeatUntil ?? '';
+  updateRepeatField();
+  taskPriority.value = taskPriorities.has(task.priority) ? task.priority : 'normal';
+  taskEditOptions.hidden = false;
+  showTaskSchedule(task);
+  focusField.focus();
+  if (focusField === titleInput) titleInput.select();
 }
 
 function addTaskRow(task) {
@@ -456,27 +472,10 @@ function addTaskRow(task) {
   completeButton.type = 'button';
   completeButton.textContent = '완료';
 
-  const scheduleButton = document.createElement('button');
-  scheduleButton.type = 'button';
-  scheduleButton.textContent = '일정 잡기';
-  scheduleButton.addEventListener('click', () => selectScheduleTask(task));
-
   const editButton = document.createElement('button');
   editButton.type = 'button';
   editButton.textContent = '수정';
-  editButton.addEventListener('click', () => {
-    editingTask = { task, updateLabel };
-    titleInput.value = task.title;
-    repeatInput.checked = Boolean(task.repeating);
-    repeatUntilInput.value = task.repeatUntil ?? '';
-    updateRepeatField();
-    taskPriority.value = taskPriorities.has(task.priority) ? task.priority : 'normal';
-    taskEditOptions.hidden = false;
-    saveTaskButton.textContent = '저장';
-    cancelTaskEdit.hidden = false;
-    titleInput.focus();
-    titleInput.select();
-  });
+  editButton.addEventListener('click', () => editTask(task));
 
   const deleteButton = document.createElement('button');
   deleteButton.type = 'button';
@@ -489,11 +488,6 @@ function addTaskRow(task) {
     state.tasks.splice(index, 1);
     taskRows.delete(task);
     row.remove();
-    if (selectedScheduleTask === task) {
-      selectedScheduleTask = null;
-      scheduleTime.value = '';
-      scheduleStatus.textContent = '';
-    }
     if (completed) {
       // 목록에 있던 할 일을 완료할 때만 코인 한 개를 지급한다.
       state.coins += 1;
@@ -506,16 +500,16 @@ function addTaskRow(task) {
     }
     saveState();
     refreshStatus();
-    refreshSchedule();
-    if (editingTask?.task === task) resetTaskForm();
-    else if (!editingTask) titleInput.focus();
+    refreshScheduleList();
+    if (editingTask === task) resetTaskForm();
+    else if (taskScheduleFields.hidden) titleInput.focus();
   }
 
   completeButton.addEventListener('click', () => removeTask(true));
   deleteButton.addEventListener('click', () => removeTask(false));
 
-  row.append(label, completeButton, editButton, deleteButton, scheduleButton);
-  taskRows.set(task, row);
+  row.append(label, completeButton, editButton, deleteButton);
+  taskRows.set(task, { row, updateLabel });
 }
 
 function updateRoomDecor() {
@@ -544,19 +538,165 @@ arrangeRoomButton.addEventListener('click', () => {
   refreshRoom();
 });
 
-function addInventoryItem(name) {
-  const itemIndex = inventoryButtons.length;
+function createItemSprite(name) {
+  const icon = document.createElement('span');
+  icon.className = 'item-sprite';
+  icon.setAttribute('aria-hidden', 'true');
+  icon.style.setProperty('--item-pixels', spriteShadows.get(name) ?? 'none');
+  return icon;
+}
+
+function characterStageIndex() {
+  return characterStages.findLastIndex((stage) => state.characterExperience >= stage.experience);
+}
+
+function characterPixels(outfit) {
+  const rows = [...characterBase];
+  Object.keys(defaultOutfit).forEach((slot) => {
+    const item = wardrobeById.get(outfit[slot]);
+    item.rows.forEach((row, index) => { rows[item.y + index] = row; });
+  });
+  return pixelShadows(rows);
+}
+
+function ownsWardrobeItem(item) {
+  if (item.draw) return state.drawnWardrobe.includes(item.id);
+  const rewardStage = characterStages.find((stage) => stage.reward === item.id);
+  return !rewardStage || state.characterExperience >= rewardStage.experience;
+}
+
+function refreshWardrobe() {
+  wardrobeSelects.forEach((select) => {
+    const slot = select.dataset.wardrobeSlot;
+    const owned = wardrobeItems.filter((item) => item.slot === slot && ownsWardrobeItem(item));
+    if (!owned.some((item) => item.id === state.outfit[slot])) {
+      state.outfit[slot] = defaultOutfit[slot];
+    }
+    select.replaceChildren();
+    owned.forEach((item) => {
+      const option = document.createElement('option');
+      option.value = item.id;
+      option.textContent = item.name;
+      select.append(option);
+    });
+    select.value = state.outfit[slot];
+  });
+  roomCharacter.style.setProperty('--character-pixels', characterPixels(state.outfit));
+}
+
+wardrobeSelects.forEach((select) => {
+  select.addEventListener('change', () => {
+    const item = wardrobeById.get(select.value);
+    if (!item || item.slot !== select.dataset.wardrobeSlot || !ownsWardrobeItem(item)) return;
+    state.outfit[item.slot] = item.id;
+    roomCharacter.style.setProperty('--character-pixels', characterPixels(state.outfit));
+    saveState();
+  });
+});
+
+function refreshCharacterWalk() {
+  roomCharacter.classList.toggle('is-walking', state.characterWalking);
+  characterWalk.setAttribute('aria-pressed', String(state.characterWalking));
+}
+
+characterWalk.addEventListener('click', () => {
+  state.characterWalking = !state.characterWalking;
+  refreshCharacterWalk();
+  saveState();
+});
+
+function refreshCharacter() {
+  const index = characterStageIndex();
+  const stage = characterStages[index];
+  const next = characterStages[index + 1];
+  characterLevel.textContent = `레벨 ${index + 1} · ${stage.name}`;
+  characterGrowth.textContent = next
+    ? `경험치 ${state.characterExperience} · 다음 레벨까지 ${next.experience - state.characterExperience}`
+    : `최고 레벨 · 경험치 ${state.characterExperience}`;
+  characterProgress.max = next ? next.experience - stage.experience : 1;
+  characterProgress.value = next ? state.characterExperience - stage.experience : 1;
+  characterShards.textContent = `${state.growthShards}개`;
+  growCharacter.disabled = state.growthShards < 1 || !next;
+}
+
+growCharacter.addEventListener('click', () => {
+  if (growCharacter.disabled) return;
+  const before = characterStageIndex();
+  state.growthShards -= 1;
+  state.characterExperience += 1;
+  const after = characterStageIndex();
+  if (after > before) {
+    const reward = wardrobeById.get(characterStages[after].reward);
+    characterStatus.textContent = `레벨 ${after + 1}! 옷장에 ‘${reward.name}’이 추가됐어요.`;
+    refreshWardrobe();
+  } else {
+    characterStatus.textContent = '경험치 1을 얻었어요.';
+  }
+  saveState();
+  refreshCharacter();
+});
+
+function addInventoryItem(name, itemIndex) {
+  if (name === null) return;
+  const existingGroup = inventoryGroups.get(name);
+  if (existingGroup) {
+    existingGroup.indexes.push(itemIndex);
+    return;
+  }
+
   const item = document.createElement('li');
   const button = document.createElement('button');
   button.type = 'button';
-  button.textContent = name;
-  button.setAttribute('aria-pressed', 'false');
+  const count = document.createElement('span');
+  count.className = 'inventory-count';
+  button.append(name, count);
+
+  const placedButton = document.createElement('button');
+  placedButton.type = 'button';
+  placedButton.className = 'inventory-placed';
+  const discardButton = document.createElement('button');
+  discardButton.type = 'button';
+  discardButton.className = 'inventory-discard';
+  discardButton.textContent = '1개 처분';
+  discardButton.setAttribute('aria-label', `보관 중인 중복 ${name} 1개 처분`);
+  const group = { indexes: [itemIndex], button, count, placedButton, discardButton };
+  inventoryGroups.set(name, group);
+
   button.addEventListener('click', () => {
     if (!arrangingRoom) return;
-    selectRoomItem(itemIndex);
+    const available = group.indexes.find((index) => !roomItemButtons.has(index));
+    if (available !== undefined) selectRoomItem(available);
   });
-  inventoryButtons.push(button);
-  item.append(button);
+  placedButton.addEventListener('click', () => {
+    if (!arrangingRoom) return;
+    const placed = group.indexes.filter((index) => roomItemButtons.has(index));
+    if (!placed.length) return;
+    const next = (placed.indexOf(selectedItem) + 1) % placed.length;
+    selectRoomItem(placed[next]);
+  });
+  discardButton.addEventListener('click', () => {
+    if (group.indexes.length < 2) return;
+    const discarded = group.indexes.findLast((index) => !roomItemButtons.has(index));
+    if (discarded === undefined) return;
+
+    // 처분한 위치를 비워 둬 다른 가구의 저장된 배치 번호를 유지한다.
+    state.items[discarded] = null;
+    group.indexes.splice(group.indexes.indexOf(discarded), 1);
+    if (selectedItem === discarded) {
+      selectedItem = null;
+      roomStatus.textContent = '';
+    }
+    state.growthShards += 1;
+    characterStatus.textContent = '중복 가구를 처분해 성장 조각 1개를 얻었어요.';
+    saveState();
+    refreshRoom();
+    refreshCharacter();
+    if (discardButton.hidden || discardButton.disabled) {
+      (growCharacter.disabled ? arrangeRoomButton : growCharacter).focus();
+    }
+  });
+
+  item.append(button, placedButton, discardButton);
   inventory.append(item);
 }
 
@@ -592,11 +732,7 @@ function createRoomItemButton(placement) {
   button.type = 'button';
   button.className = 'room-item';
   button.setAttribute('aria-label', state.items[placement.itemIndex]);
-  const icon = document.createElement('span');
-  icon.className = 'room-icon';
-  icon.setAttribute('aria-hidden', 'true');
-  icon.style.setProperty('--item-pixels', spriteShadows.get(state.items[placement.itemIndex]) ?? 'none');
-  button.append(icon);
+  button.append(createItemSprite(state.items[placement.itemIndex]));
   button.addEventListener('click', () => {
     if (arrangingRoom) selectRoomItem(placement.itemIndex);
   });
@@ -670,11 +806,22 @@ function refreshRoom() {
     showRoomItem(button, placement);
   });
 
-  inventoryButtons.forEach((button, itemIndex) => {
-    const inRoom = roomItemButtons.has(itemIndex);
-    button.disabled = !arrangingRoom;
-    button.textContent = inRoom ? `${state.items[itemIndex]} · 배치됨` : state.items[itemIndex];
-    button.setAttribute('aria-pressed', String(itemIndex === selectedItem));
+  inventoryGroups.forEach(({ indexes, button, count, placedButton, discardButton }, name) => {
+    const placed = indexes.filter((index) => roomItemButtons.has(index));
+    const available = indexes.length - placed.length;
+    const selectedHere = indexes.includes(selectedItem);
+    button.disabled = !arrangingRoom || available === 0;
+    button.setAttribute('aria-pressed', String(selectedHere && !placed.includes(selectedItem)));
+    button.setAttribute('aria-label', `${name}, 총 ${indexes.length}개, 배치 가능 ${available}개`);
+    count.hidden = indexes.length === 1;
+    count.textContent = `×${indexes.length}`;
+    placedButton.hidden = placed.length === 0;
+    placedButton.disabled = !arrangingRoom;
+    placedButton.textContent = `배치 ${placed.length}개`;
+    placedButton.setAttribute('aria-label', `방에 배치한 ${name} ${placed.length}개 중 선택`);
+    placedButton.setAttribute('aria-pressed', String(placed.includes(selectedItem)));
+    discardButton.hidden = indexes.length < 2;
+    discardButton.disabled = available === 0;
   });
 
   const placement = state.room.find((item) => item.itemIndex === selectedItem);
@@ -726,21 +873,32 @@ storeItem.addEventListener('click', () => {
   roomStatus.textContent = '물건을 보관함으로 돌려놓았어요.';
   saveState();
   refreshRoom();
-  inventoryButtons[itemIndex].focus();
+  inventoryGroups.get(state.items[itemIndex]).button.focus();
 });
 
 taskForm.addEventListener('submit', (event) => {
   event.preventDefault();
+  if (taskScheduleFields.hidden) {
+    showTaskSchedule();
+    taskTimeInput.focus();
+    return;
+  }
+  const date = taskDate;
+  const { value: time } = taskTimeInput;
+  if (!date || !time) return;
+
   if (editingTask) {
-    Object.assign(editingTask.task, {
+    Object.assign(editingTask, {
       title: titleInput.value,
+      date,
+      time,
       priority: taskPriority.value,
       repeating: repeatInput.checked,
       repeatUntil: repeatInput.checked ? repeatUntilInput.value : ''
     });
-    editingTask.updateLabel();
+    taskRows.get(editingTask).updateLabel();
   } else {
-    const task = { title: titleInput.value, priority: 'normal' };
+    const task = { title: titleInput.value, priority: 'normal', date, time };
     state.tasks.push(task);
     addTaskRow(task);
   }
@@ -748,20 +906,52 @@ taskForm.addEventListener('submit', (event) => {
   saveState();
   refreshStatus();
   resetTaskForm();
-  refreshSchedule();
+  showScheduleDate(date);
 });
 
 document.querySelector('#open-draw').addEventListener('click', () => drawDialog.showModal());
 
+prizes.forEach((name) => {
+  const preview = document.createElement('li');
+  preview.append(createItemSprite(name), name);
+  drawPreviews.append(preview);
+});
+
+function refreshDrawWardrobePreviews() {
+  drawWardrobePreviews.replaceChildren();
+  drawWardrobe.forEach((item) => {
+    const preview = document.createElement('li');
+    const sprite = document.createElement('span');
+    sprite.className = 'character-sprite';
+    sprite.setAttribute('aria-hidden', 'true');
+    sprite.style.setProperty('--character-pixels', characterPixels({ ...defaultOutfit, [item.slot]: item.id }));
+    const label = document.createElement('small');
+    const category = wardrobeCategories[item.slot];
+    label.textContent = ownsWardrobeItem(item) ? `${category} · 획득함` : category;
+    preview.append(sprite, item.name, label);
+    drawWardrobePreviews.append(preview);
+  });
+}
+
 drawButton.addEventListener('click', () => {
   if (state.coins < 1) return;
 
-  const prize = prizes[Math.floor(Math.random() * prizes.length)];
+  const remainingWardrobe = drawWardrobe.filter((item) => !ownsWardrobeItem(item));
+  const roll = Math.floor(Math.random() * (prizes.length + remainingWardrobe.length));
   // 뽑기 한 번에 코인 한 개를 사용한다.
   state.coins -= 1;
-  state.items.push(prize);
-  addInventoryItem(prize);
-  drawResult.textContent = `‘${prize}’ 획득! 보관함에 넣었어요.`;
+  if (roll < prizes.length) {
+    const prize = prizes[roll];
+    state.items.push(prize);
+    addInventoryItem(prize, state.items.length - 1);
+    drawResult.textContent = `‘${prize}’ 획득! 보관함에 넣었어요.`;
+  } else {
+    const item = remainingWardrobe[roll - prizes.length];
+    state.drawnWardrobe.push(item.id);
+    drawResult.textContent = `‘${item.name}’ 획득! 옷장에 넣었어요.`;
+    refreshWardrobe();
+    refreshDrawWardrobePreviews();
+  }
   saveState();
   refreshStatus();
   refreshRoom();
@@ -773,5 +963,9 @@ state.items.forEach(addInventoryItem);
 refreshStatus();
 updateRoomDecor();
 refreshRoom();
+refreshCharacter();
+refreshCharacterWalk();
+refreshWardrobe();
+refreshDrawWardrobePreviews();
 refreshAchievements();
-refreshSchedule();
+refreshScheduleList();

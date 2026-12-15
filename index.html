@@ -25,6 +25,12 @@
         <label for="task-title">할 일 제목</label>
         <div class="form-row">
           <input id="task-title" name="title" type="text" placeholder="예: 수학 문제집 3쪽">
+          <fieldset id="task-schedule-fields" class="task-schedule-fields" aria-label="일정" hidden disabled>
+            <output id="task-date-label" class="task-date-label" aria-label="일정 날짜"></output>
+            <label for="task-time">시간
+              <input id="task-time" type="time" required>
+            </label>
+          </fieldset>
           <button class="primary-button" id="save-task" type="submit">추가</button>
           <button id="cancel-task-edit" type="button" hidden>취소</button>
         </div>
@@ -63,19 +69,7 @@
             <tbody id="week-times"></tbody>
           </table>
         </div>
-        <label for="schedule-date">날짜 선택</label>
-        <input id="schedule-date" type="date" required>
         <h4 id="schedule-day"></h4>
-        <form id="schedule-form" class="schedule-form">
-          <label for="schedule-task">할 일
-            <select id="schedule-task" required></select>
-          </label>
-          <label for="schedule-time">시간
-            <input id="schedule-time" type="time" required>
-          </label>
-          <button id="schedule-save" class="primary-button" type="submit">일정 저장</button>
-        </form>
-        <p id="schedule-status" role="status"></p>
         <p id="schedule-empty">이 날짜에 등록한 일정이 없어요.</p>
         <ul id="schedule-list" class="schedule-list"></ul>
       </section>
@@ -103,7 +97,9 @@
       <p id="room-help" class="room-help" hidden>보관함에서 물건을 골라 방의 원하는 위치를 누르세요. 놓은 물건은 끌어서 옮기거나 방향키로 움직일 수 있어요.</p>
       <div class="room-layout">
         <div>
-          <div id="room" class="room" role="group" aria-label="물건을 배치하는 방" aria-describedby="room-help"></div>
+          <div id="room" class="room" role="group" aria-label="물건을 배치하는 방" aria-describedby="room-help">
+            <span id="room-character" class="room-character character-sprite" aria-hidden="true"></span>
+          </div>
           <div id="room-actions" class="room-actions" hidden>
             <p id="room-status" role="status"></p>
             <label for="room-item-scale" class="room-size">
@@ -114,10 +110,35 @@
             <button id="store-item" type="button" disabled>보관함으로 돌려놓기</button>
           </div>
         </div>
-        <div class="room-inventory">
-          <h3>보관함</h3>
-          <p id="inventory-empty" class="empty-message">아직 뽑은 물건이 없어요.</p>
-          <ul id="inventory" class="inventory"></ul>
+        <div class="room-sidebar">
+          <section class="character-card" aria-labelledby="character-heading">
+            <h3 id="character-heading">내 캐릭터</h3>
+            <p id="character-level" class="character-level"></p>
+            <label for="character-progress" id="character-growth"></label>
+            <progress id="character-progress" value="0" max="3"></progress>
+            <p class="character-shards">성장 조각 <strong id="character-shards">0개</strong></p>
+            <button id="grow-character" class="primary-button" type="button" disabled>조각 1개 사용</button>
+            <button id="character-walk" type="button" aria-pressed="true">방 안 걷기</button>
+            <p id="character-status" class="character-status" role="status"></p>
+            <div class="wardrobe" aria-labelledby="wardrobe-heading">
+              <h4 id="wardrobe-heading">옷장</h4>
+              <label for="wardrobe-hat">모자
+                <select id="wardrobe-hat" data-wardrobe-slot="hat"></select>
+              </label>
+              <label for="wardrobe-face">표정
+                <select id="wardrobe-face" data-wardrobe-slot="face"></select>
+              </label>
+              <label for="wardrobe-clothes">옷
+                <select id="wardrobe-clothes" data-wardrobe-slot="clothes"></select>
+              </label>
+            </div>
+          </section>
+          <section class="room-inventory" aria-labelledby="inventory-heading">
+            <h3 id="inventory-heading">보관함</h3>
+            <p class="room-help">중복 가구 1개를 처분하면 성장 조각 1개를 얻어요.</p>
+            <p id="inventory-empty" class="empty-message">아직 뽑은 물건이 없어요.</p>
+            <ul id="inventory" class="inventory"></ul>
+          </section>
         </div>
       </div>
       <dialog id="draw-dialog" class="draw-dialog" aria-labelledby="draw-heading">
@@ -130,9 +151,13 @@
         <div class="draw-display" aria-hidden="true"><span class="pixel-coin"></span></div>
         <div class="draw-row">
           <p>보유 코인 <strong id="coin-count">0개</strong></p>
-          <button class="primary-button" id="draw-button" type="button" disabled>물건 뽑기 (1코인)</button>
+          <button class="primary-button" id="draw-button" type="button" disabled>뽑기 (1코인)</button>
         </div>
         <p id="draw-result" class="draw-result" role="status">할 일을 완료하면 코인을 받을 수 있어요.</p>
+        <h3>뽑을 수 있는 물건</h3>
+        <ul id="draw-previews" class="draw-previews"></ul>
+        <h3>뽑기 전용 꾸미기</h3>
+        <ul id="draw-wardrobe-previews" class="draw-previews"></ul>
       </dialog>
     </section>
     <section class="panel" data-view="achievements" aria-labelledby="achievement-heading" hidden>
