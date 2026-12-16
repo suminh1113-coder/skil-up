@@ -1,4 +1,4 @@
-# 1. 앱 이름과 한 줄 소개
+# 1. 수고하셨습니다.
 
 **수고하셨습니다.** 할 일을 끝내고 받은 코인으로 방을 꾸미고 캐릭터를 키우는 앱입니다.
 
@@ -36,3 +36,5 @@
 배포 후 추가
 
 Codex의 도움을 받아 만들었고, 사람이 직접 확인했습니다.
+<img width="1417" height="650" alt="image" src="https://github.com/user-attachments/assets/89ee93b0-b1c2-494d-9437-ea7b875a62b8" />
+
