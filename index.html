@@ -14,34 +14,26 @@
       <nav class="navigation" aria-label="주 메뉴">
         <a href="#tasks" aria-current="page">할 일</a>
         <a href="#my-room">내 방</a>
-        <a href="#achievements">칭호 확인</a>
       </nav>
     </div>
   </header>
   <main class="planner">
     <section class="panel" data-view="tasks" aria-labelledby="task-heading">
       <h2 id="task-heading" tabindex="-1">할 일 목록</h2>
-      <form id="task-form">
+      <form id="task-form" novalidate>
         <label for="task-title">할 일 제목</label>
         <div class="form-row">
-          <input id="task-title" name="title" type="text" placeholder="예: 수학 문제집 3쪽">
+          <input id="task-title" name="title" type="text" placeholder="예: 수학 문제집 3쪽" aria-describedby="task-form-error" required>
           <fieldset id="task-schedule-fields" class="task-schedule-fields" aria-label="일정" hidden disabled>
             <output id="task-date-label" class="task-date-label" aria-label="일정 날짜"></output>
             <label for="task-time">시간
-              <input id="task-time" type="time" required>
+              <input id="task-time" type="time" aria-describedby="task-form-error" required>
             </label>
           </fieldset>
           <button class="primary-button" id="save-task" type="submit">추가</button>
           <button id="cancel-task-edit" type="button" hidden>취소</button>
         </div>
         <div id="task-edit-options" class="task-edit-options" hidden>
-          <label for="task-priority">우선순위
-            <select id="task-priority">
-              <option value="high">높음</option>
-              <option value="normal" selected>보통</option>
-              <option value="low">낮음</option>
-            </select>
-          </label>
           <label class="repeat-option">
             <input id="task-repeat" type="checkbox">
             반복할 일
@@ -51,6 +43,7 @@
             <input id="task-repeat-until" type="date" disabled>
           </label>
         </div>
+        <p id="task-form-error" class="task-form-error" role="alert"></p>
       </form>
       <p id="empty-message" class="empty-message">아직 등록한 할 일이 없어요.</p>
       <ul id="task-list" class="task-list"></ul>
@@ -92,13 +85,18 @@
           </select>
         </label>
         <button id="room-arrange" type="button" aria-pressed="false" aria-controls="room">배치 모드</button>
+        <button id="open-live-wallpaper" type="button">라이브 배경화면</button>
         <button id="open-draw" class="primary-button" type="button" aria-haspopup="dialog" aria-controls="draw-dialog">뽑기 열기</button>
       </div>
       <p id="room-help" class="room-help" hidden>보관함에서 물건을 골라 방의 원하는 위치를 누르세요. 놓은 물건은 끌어서 옮기거나 방향키로 움직일 수 있어요.</p>
       <div class="room-layout">
         <div>
           <div id="room" class="room" role="group" aria-label="물건을 배치하는 방" aria-describedby="room-help">
-            <span id="room-character" class="room-character character-sprite" aria-hidden="true"></span>
+            <span id="room-character" class="room-character character-sprite">
+              <span id="room-character-title" class="room-character-title" hidden></span>
+              <button id="character-chat" class="character-chat" type="button" aria-label="캐릭터에게 말 걸기" aria-controls="character-task-speech" aria-expanded="false"></button>
+              <span id="character-task-speech" class="character-task-speech" role="status" hidden></span>
+            </span>
           </div>
           <div id="room-actions" class="room-actions" hidden>
             <p id="room-status" role="status"></p>
@@ -111,6 +109,11 @@
           </div>
         </div>
         <div class="room-sidebar">
+          <section class="room-agenda" aria-labelledby="room-agenda-heading">
+            <h3 id="room-agenda-heading">오늘 일정</h3>
+            <p id="room-agenda-empty">남은 일정이 없어요.</p>
+            <ul id="room-agenda-list"></ul>
+          </section>
           <section class="character-card" aria-labelledby="character-heading">
             <h3 id="character-heading">내 캐릭터</h3>
             <p id="character-level" class="character-level"></p>
@@ -118,8 +121,17 @@
             <progress id="character-progress" value="0" max="3"></progress>
             <p class="character-shards">성장 조각 <strong id="character-shards">0개</strong></p>
             <button id="grow-character" class="primary-button" type="button" disabled>조각 1개 사용</button>
+            <p>밥 <strong id="character-meals">0개</strong> · 보유 코인 <strong id="meal-coins">0개</strong></p>
+            <button id="buy-character-meal" type="button" disabled>밥 사기 (1코인)</button>
+            <button id="feed-character" type="button" disabled>밥 먹이기</button>
             <button id="character-walk" type="button" aria-pressed="true">방 안 걷기</button>
             <p id="character-status" class="character-status" role="status"></p>
+            <div class="character-art-controls">
+              <label><input id="use-custom-character" type="checkbox" disabled> 내가 그린 캐릭터 사용</label>
+              <button id="open-character-editor" type="button">도트 그리기</button>
+              <button id="open-meal-editor" type="button">먹는 자세 그리기</button>
+              <button id="open-chat-editor" type="button">말하는 자세 그리기</button>
+            </div>
             <div class="wardrobe" aria-labelledby="wardrobe-heading">
               <h4 id="wardrobe-heading">옷장</h4>
               <label for="wardrobe-hat">모자
@@ -141,6 +153,32 @@
           </section>
         </div>
       </div>
+      <dialog id="character-editor" class="draw-dialog" aria-labelledby="character-editor-title">
+        <h3 id="character-editor-title">캐릭터 도트 그리기</h3>
+        <div class="form-row">
+          <button id="character-lasso" type="button" aria-pressed="false">올가미</button>
+          <button id="delete-character-selection" type="button" disabled>선택 지우기</button>
+        </div>
+        <div class="form-row" data-character-preset-controls>
+          <label>프리셋 <select id="character-presets"></select></label>
+          <button id="load-character-preset" type="button" disabled>불러오기</button>
+        </div>
+        <div class="character-editor-tools">
+        <canvas id="character-canvas" width="24" height="28" tabindex="0" aria-label="도트판. 방향키로 이동하고 스페이스바로 찍으세요."></canvas>
+          <div id="character-ink" class="character-palette" role="group" aria-label="그리기 색"></div>
+        </div>
+        <p id="character-editor-message" role="status"></p>
+        <div class="form-row" data-character-preset-controls>
+          <label for="character-preset-name">프리셋 이름</label>
+          <input id="character-preset-name" type="text" maxlength="32">
+          <button id="save-character-preset" type="button">프리셋 저장</button>
+        </div>
+        <form method="dialog">
+          <button id="save-character-art" class="primary-button" type="button">저장하고 사용</button>
+          <button id="undo-character-art" type="button" disabled>실행 취소</button>
+          <button type="submit">취소</button>
+        </form>
+      </dialog>
       <dialog id="draw-dialog" class="draw-dialog" aria-labelledby="draw-heading">
         <div class="draw-dialog-header">
           <h2 id="draw-heading">뽑기</h2>
@@ -159,13 +197,6 @@
         <h3>뽑기 전용 꾸미기</h3>
         <ul id="draw-wardrobe-previews" class="draw-previews"></ul>
       </dialog>
-    </section>
-    <section class="panel" data-view="achievements" aria-labelledby="achievement-heading" hidden>
-      <h2 id="achievement-heading" tabindex="-1">칭호 확인</h2>
-      <p>완료한 할 일 <strong id="completed-count">0개</strong></p>
-      <p id="current-title" class="achievement-detail">아직 획득한 칭호가 없어요.</p>
-      <p id="achievement-progress" class="achievement-detail"></p>
-      <ul id="achievement-list" class="achievement-list"></ul>
     </section>
     <p id="storage-message" role="status" hidden>이 브라우저에 변경 내용을 저장할 수 없어요.</p>
   </main>
