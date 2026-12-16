@@ -33,7 +33,7 @@
 
 ## 6. 배포 주소
 
-배포 후 추가
+(https://suminh1113-coder.github.io/study-planner/)
 
 Codex의 도움을 받아 만들었고, 사람이 직접 확인했습니다.
 <img width="1417" height="650" alt="image" src="https://github.com/user-attachments/assets/89ee93b0-b1c2-494d-9437-ea7b875a62b8" />
